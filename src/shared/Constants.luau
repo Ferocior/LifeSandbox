@@ -12,8 +12,11 @@ return table.freeze({
 	ADVANCE_STEPS = table.freeze({ 1, 12 }), -- Age Up sizes the player may pick, in months: +1 month or +1 year (D-010)
 	MAX_ADVANCE_MONTHS = 24, -- hard cap for any single Advance call (including AdvanceTime effects)
 	MVP_MAX_AGE = 30, -- first-version content ends here; Advance returns END_OF_CONTENT (D-011)
-	WORK_MIN_AGE = 16, -- earliest age any job can require
-	RENT_START_AGE = 18, -- before this, parents cover housing
+	-- Freedom with consequences (D-013): these are NOT locks. Players may attempt anything at any age;
+	-- below the "legal" age the odds drop and consequences apply (see GAME_DESIGN).
+	LEGAL_WORK_AGE = 16, -- default job `legalAge`; being below it triggers underage-work consequences
+	HIRE_CHANCE_FLOOR_PCT = 2, -- a hire roll is never 0%: even a 5-year-old can get lucky
+	RENT_START_AGE = 18, -- age at which the player starts living independently by default (flag LivesIndependently)
 	NAME_MIN = 2,
 	NAME_MAX = 20,
 	GENDERS = table.freeze({ "Female", "Male", "NonBinary" }),

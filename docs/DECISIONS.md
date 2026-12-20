@@ -15,6 +15,7 @@ Status: ACCEPTED (architecture, AI 1 or Creative Director) · PROPOSED (needs Cr
 | D-010 | **The player picks the Age Up size: +1 month or +1 year** (`Constants.ADVANCE_STEPS = {1, 12}`). Either way time is stepped month by month so salary/rent/events happen in order; a pending decision interrupts the advance. | ACCEPTED (Creative Director) |
 | D-011 | First-version (M1) content covers ages 1–30. Advance stops at `MVP_MAX_AGE` (30) with `END_OF_CONTENT`. Death/legacy is M5; the cap is raised as more content is built. | ACCEPTED (Creative Director) |
 | D-012 | Art direction: flat, high-contrast, readable on a phone (AI 4 defines it in Theme). | ACCEPTED (default, Creative Director) |
+| D-013 | **Freedom with consequences.** No hard locks by age, stat or skill: a player can try any job at any age (even 5). Requirements become lower odds, visible warnings and real consequences. Replaces the earlier age/skill gates. | ACCEPTED (Creative Director) |
 
 ## Still open
 Tone: light/comedic vs. grounded (not blocking; writers use a neutral, lightly humorous voice until decided).

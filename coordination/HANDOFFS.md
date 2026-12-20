@@ -10,3 +10,6 @@ Template — Agent · Task · Status · Files changed · Public interfaces · De
 
 ---
 **AI1 · A-001 rev3 · IN_REVIEW · 2026-12-20** · Creative Director: D-010 = player picks Age Up size (+1 month or +1 year); D-001, D-006, D-011, D-012 accepted. Contracts v0.2.1: `Time_Advance(months)` now takes one arg, which must be in `Constants.ADVANCE_STEPS` = {1, 12} (RemoteGuard `Is.Int(1,12)` + handler check → `BAD_ARGS`); `ADVANCE_BUTTON_MONTHS` removed. Affects: AI2 (W-001 arg handling), AI4 (U-004 two buttons), AI5 (Q-002 rejects other values). Tests: none run; Luau not compiled.
+
+---
+**AI1 · A-001 rev4 · IN_REVIEW · 2026-12-20** · Creative Director: D-013 freedom with consequences — no hard locks by age/stat/skill (a 5-year-old may take a job). Contracts v0.3 (breaking vs v0.2.1, nothing implemented yet): `JobDef.minAge/minStats` → `legalAge/preferredStats`; `JobListing.eligible/reason` → `hireChancePct/warnings`; `Effect.QuitJob`; `EconomyService.MoveOut`; fixed NPC ids `parent_1/parent_2/sibling_1`; `WORK_MIN_AGE` → `LEGAL_WORK_AGE`, `HIRE_CHANCE_FLOOR_PCT`; new rule in CLAUDE.md hard rules. Affects: AI2 (W-003 NPC ids), AI3 (G-003 odds + underage consequences + MoveOut; G-004 ≥4 consequence events), AI4 (U-005 job board shows odds/warnings, never greys out), AI5 (Q-002/Q-004 cases). Tests: none run; Luau not compiled.

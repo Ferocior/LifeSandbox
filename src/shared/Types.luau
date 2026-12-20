@@ -43,12 +43,17 @@ export type PlayerView = {
 export type StateDelta = { [string]: any } -- shallow: only changed top-level PlayerView keys
 export type SlotSummary = { slotId: number, empty: boolean, name: string?, age: number?, date: GameDate?, money: number?, lastSaved: number? }
 export type NpcView = { id: string, name: string, age: number, jobTitle: string?, relationship: number }
-export type InteractionOption = { id: string, label: string, enabled: boolean, reason: string? }
+export type InteractionOption = { id: string, label: string, enabled: boolean, reason: string? } -- enabled=false only for true impossibilities (wrong place, busy), never for age/skill
 export type InteractionResult =
 	{ kind: "Dialogue", npcName: string, lines: { string } }
 	| { kind: "OpenJobBoard", buildingId: string }
 	| { kind: "Message", text: string }
-export type JobListing = { jobId: string, title: string, monthlySalary: number, eligible: boolean, reason: string? }
+-- Freedom with consequences (D-013): every job can be attempted; the server shows odds and warnings instead of locking it.
+export type JobListing = {
+	jobId: string, title: string, monthlySalary: number, legalAge: number,
+	hireChancePct: number, -- server-computed, HIRE_CHANCE_FLOOR_PCT..100
+	warnings: { string }, -- e.g. "Under the legal working age: your parents and school will notice"
+}
 export type ApplicationResult = { hired: boolean, message: string }
 export type DecisionOption = { id: string, label: string, enabled: boolean, reason: string? }
 export type DecisionPrompt = { decisionId: string, title: string, body: string, options: { DecisionOption } }
@@ -61,6 +66,7 @@ export type AdvanceResult = {
 }
 
 -- ===== Data-driven definitions (content lives in server data modules) =====
+-- Conditions choose WHICH events appear (context); they never lock the player's own actions.
 export type Condition =
 	{ type: "MinAge", value: number } | { type: "MaxAge", value: number }
 	| { type: "HasFlag", flag: string } | { type: "NotFlag", flag: string }
@@ -71,12 +77,14 @@ export type Effect =
 	| { type: "SetFlag", flag: string, value: boolean }
 	| { type: "AdjustRelationship", npcId: string, amount: number }
 	| { type: "AdvanceTime", months: number } -- a choice that costs time (1..Constants.MAX_ADVANCE_MONTHS)
+	| { type: "QuitJob" } -- e.g. an authority forces the player out of an underage job
 export type DecisionOptionDef = { id: string, label: string, requires: { Condition }?, effects: { Effect }, resultText: string }
 export type DecisionDef = {
 	id: string, title: string, body: string, weight: number, cooldownMonths: number,
 	conditions: { Condition }, options: { DecisionOptionDef },
 }
 export type BuildingDef = { id: string, name: string, kind: string, position: Vector3, size: Vector3, jobIds: { string } }
-export type JobDef = { id: string, title: string, buildingId: string, monthlySalary: number, minAge: number, minStats: { [string]: number }?, hireChance: number }
+-- legalAge: below it the job is still allowed but odds drop and underage consequences apply. preferredStats: shortfalls lower the odds (never a lock).
+export type JobDef = { id: string, title: string, buildingId: string, monthlySalary: number, legalAge: number, preferredStats: { [string]: number }?, hireChance: number }
 
 return Types

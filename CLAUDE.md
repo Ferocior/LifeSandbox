@@ -14,6 +14,7 @@ AI1 Architect/Coordinator · AI2 World & Simulation · AI3 Gameplay Systems · A
 5. Never assume another agent finished a task; verify its status and that it is in the integration branch.
 
 ## Hard rules
+- **Freedom with consequences (D-013):** never hard-lock a player action by age, stat, money or skill. Allow it, show the odds/risks, and make the consequences real (stat changes, relationships, flags that trigger later events). Only true impossibilities (wrong place, no profile, not enough cash for a purchase) may block.
 - One **writer service per Profile section**; everyone else calls that service's API (ARCHITECTURE §4).
 - Never trust the client. Every remote binds through `RemoteGuard`; validate types, ranges, distance, state, ownership.
 - Never change an approved contract unilaterally → write a proposal in `coordination/HANDOFFS.md`; wait for AI 1.
