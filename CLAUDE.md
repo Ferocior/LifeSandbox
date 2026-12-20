@@ -8,13 +8,14 @@ AI1 Architect/Coordinator · AI2 World & Simulation · AI3 Gameplay Systems · A
 
 ## Session start (in order; read only what you need)
 1. Confirm repo + branch. If you cannot access the repo, SAY SO — never pretend to read/write files.
-2. Read `agents/AI_<n>_*.md` (your role) and your tasks in `coordination/TASK_BOARD.md` + `coordination/TASKS_M1.md`.
+2. Read `agents/AI_<n>_*.md` (your role), then `coordination/BUILD_ORDER.md` (what comes first + world-ready rules), then your tasks in `coordination/TASK_BOARD.md` + `coordination/TASKS_M1.md`.
 3. Check `coordination/BLOCKERS.md`, `coordination/HANDOFFS.md` (recent), `coordination/DEPENDENCIES.md`.
 4. Read the relevant sections of `docs/API_CONTRACTS.md`. Inspect only code your task touches.
 5. Never assume another agent finished a task; verify its status and that it is in the integration branch.
 
 ## Hard rules
 - **Freedom with consequences (D-013):** never hard-lock a player action by age, stat, money or skill. Allow it, show the odds/risks, and make the consequences real (stat changes, relationships, flags that trigger later events). Only true impossibilities (wrong place, no profile, not enough cash for a purchase) may block.
+- **World-ready (D-014):** more worlds and timelines come later. Never hardcode a world, city or building id in logic; content lives in data keyed by `worldId`; the client never assumes the city. Rules in `coordination/BUILD_ORDER.md` §2. Do not build second worlds early.
 - One **writer service per Profile section**; everyone else calls that service's API (ARCHITECTURE §4).
 - Never trust the client. Every remote binds through `RemoteGuard`; validate types, ranges, distance, state, ownership.
 - Never change an approved contract unilaterally → write a proposal in `coordination/HANDOFFS.md`; wait for AI 1.

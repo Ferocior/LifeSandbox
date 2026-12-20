@@ -3,6 +3,7 @@
 return table.freeze({
 	SCHEMA_VERSION = 1,
 	SLOT_COUNT = 3,
+	DEFAULT_WORLD_ID = "Hometown", -- the ONLY place the default world id may be written (D-014); services read Profile.World.worldId
 	START_DATE = table.freeze({ year = 2025, month = 1 }),
 	START_AGE = 1, -- characters begin as 1-year-olds (DECISIONS D-003)
 	START_MONEY = 0,

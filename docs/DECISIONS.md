@@ -16,6 +16,7 @@ Status: ACCEPTED (architecture, AI 1 or Creative Director) · PROPOSED (needs Cr
 | D-011 | First-version (M1) content covers ages 1–30. Advance stops at `MVP_MAX_AGE` (30) with `END_OF_CONTENT`. Death/legacy is M5; the cap is raised as more content is built. | ACCEPTED (Creative Director) |
 | D-012 | Art direction: flat, high-contrast, readable on a phone (AI 4 defines it in Theme). | ACCEPTED (default, Creative Director) |
 | D-013 | **Freedom with consequences.** No hard locks by age, stat or skill: a player can try any job at any age (even 5). Requirements become lower odds, visible warnings and real consequences. Replaces the earlier age/skill gates. | ACCEPTED (Creative Director) |
+| D-014 | **World-ready architecture.** Additional worlds and timelines will be added later (M6). They are not built now, but from M1 on no code hardcodes a world: content is data keyed by `worldId` (`Data/*` modules return `{ [worldId]: defs }`), the default id lives only in `Constants.DEFAULT_WORLD_ID`, the city is built per world, and the client never assumes the city. Rules: `coordination/BUILD_ORDER.md` §2. | ACCEPTED (Creative Director) |
 
 ## Still open
 Tone: light/comedic vs. grounded (not blocking; writers use a neutral, lightly humorous voice until decided).

@@ -19,7 +19,7 @@ function ProfileTemplate.New(slotId: number, nowUnix: number): Types.Profile
 		Finance = { money = Constants.START_MONEY, ledger = {} },
 		Career = { jobId = nil, monthsInJob = 0, history = {} },
 		Flags = {},
-		World = { worldId = "Hometown", locationId = "Home" }, -- worldId reserved for future worlds
+		World = { worldId = Constants.DEFAULT_WORLD_ID, locationId = "Home" }, -- worldId: future worlds are data (D-014)
 		Npcs = {},
 		Decisions = { lastSeen = {}, pending = nil },
 	}
