@@ -1,0 +1,8 @@
+*.rbxl
+*.rbxlx
+*.rbxl.lock
+sourcemap.json
+Packages/
+.env
+*.key
+*secret*
