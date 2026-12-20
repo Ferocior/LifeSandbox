@@ -4,12 +4,16 @@ return table.freeze({
 	SCHEMA_VERSION = 1,
 	SLOT_COUNT = 3,
 	START_DATE = table.freeze({ year = 2025, month = 1 }),
-	START_AGE = 18, -- MVP: characters begin as adults (see DECISIONS D-003)
-	START_MONEY = 500,
+	START_AGE = 1, -- characters begin as 1-year-olds (DECISIONS D-003)
+	START_MONEY = 0,
 	STAT_MIN = 0,
 	STAT_MAX = 100,
-	-- Real seconds per in-game month, by speed. 0 = paused.
-	SPEED_MONTH_SECONDS = table.freeze({ [0] = 0, [1] = 30, [2] = 12, [3] = 4 }),
+	-- Time is manual (D-004): it moves only on the Age Up button or a decision's AdvanceTime effect.
+	ADVANCE_BUTTON_MONTHS = 12, -- months advanced per Age Up press (server-decided; client sends no amount)
+	MAX_ADVANCE_MONTHS = 24, -- hard cap for any single Advance call (including AdvanceTime effects)
+	MVP_MAX_AGE = 30, -- M1 content ends here; Advance returns END_OF_CONTENT (D-011)
+	WORK_MIN_AGE = 16, -- earliest age any job can require
+	RENT_START_AGE = 18, -- before this, parents cover housing
 	NAME_MIN = 2,
 	NAME_MAX = 20,
 	GENDERS = table.freeze({ "Female", "Male", "NonBinary" }),

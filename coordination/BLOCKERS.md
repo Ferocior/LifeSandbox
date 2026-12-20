@@ -3,8 +3,8 @@
 ### B-001 — No Studio runtime for agents
 Reporter AI1 · Task: all · Blocking: Human · Required: Studio playtests, DataStore tests · Missing: ability to execute Luau in Roblox · Data: tests/QA_PLAN checklist · Why: "Tested" claims need real execution · Mock possible: pure-logic tests only · Independent work: yes (all tasks proceed; mark "needs human playtest").
 
-### B-002 — Creative Director decisions D-001, D-003, D-004, D-006
-Reporter AI1 · Task: W-002, U-001, G-001 · Blocking: Human · Required: approve/override in docs/DECISIONS.md · Why: affects rendering/camera and character creation · Mock: n/a · Independent work: proceed on defaults; changing later costs rework.
+### B-002 — Creative Director decisions still open: D-001, D-006, D-010, D-011 (D-003, D-004 decided 2026-12-20)
+Reporter AI1 · Task: W-002, U-001, G-004 · Blocking: Human · Required: approve/override in docs/DECISIONS.md · Why: affects rendering/camera, save slots, Age Up size, content cap · Mock: n/a · Independent work: proceed on defaults; changing later costs rework.
 
 ### B-003 — GitHub remote not connected from this session — **RESOLVED 2026-12-20**
 Repo live at https://github.com/Ferocior/LifeSandbox with `main`, `integration`, `agent/architect/A-001`. Remaining: set `integration` as PR base and protect `main` (human).

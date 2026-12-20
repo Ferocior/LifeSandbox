@@ -21,7 +21,7 @@ export type PendingDecision = { decisionId: string, issuedAt: number }
 export type Profile = {
 	schemaVersion: number,
 	Meta: { slotId: number, createdAt: number, lastSaved: number },
-	Time: { date: GameDate, speed: number },                                  -- writer: TimeService
+	Time: { date: GameDate },                                                 -- writer: TimeService (manual time, no speed)
 	Character: { firstName: string, lastName: string, gender: string, portraitId: number, birth: GameDate, stats: Stats }, -- CharacterService
 	Finance: { money: number, ledger: { LedgerEntry } },                      -- EconomyService (ledger capped at 50)
 	Career: { jobId: string?, monthsInJob: number, history: { JobHistoryEntry } }, -- EmploymentService
@@ -37,7 +37,7 @@ export type JobView = { jobId: string, title: string, monthlySalary: number, mon
 export type PlayerView = {
 	slotId: number,
 	firstName: string, lastName: string, gender: string, portraitId: number,
-	age: number, date: GameDate, speed: number, paused: boolean,
+	age: number, date: GameDate, paused: boolean, -- paused = Age Up blocked (e.g. decision pending)
 	stats: Stats, money: number, job: JobView?, location: LocationView,
 }
 export type StateDelta = { [string]: any } -- shallow: only changed top-level PlayerView keys
@@ -54,6 +54,11 @@ export type DecisionOption = { id: string, label: string, enabled: boolean, reas
 export type DecisionPrompt = { decisionId: string, title: string, body: string, options: { DecisionOption } }
 export type DecisionOutcome = { text: string }
 export type Notification = { kind: string, text: string } -- kind: "Info" | "Good" | "Bad"
+export type AdvanceResult = {
+	monthsAdvanced: number, requested: number,
+	stoppedBy: "Done" | "Decision", -- Decision = a pending decision interrupted the advance
+	date: GameDate, age: number,
+}
 
 -- ===== Data-driven definitions (content lives in server data modules) =====
 export type Condition =
@@ -65,6 +70,7 @@ export type Effect =
 	{ type: "AddMoney", amount: number } | { type: "AddStat", stat: StatName, amount: number }
 	| { type: "SetFlag", flag: string, value: boolean }
 	| { type: "AdjustRelationship", npcId: string, amount: number }
+	| { type: "AdvanceTime", months: number } -- a choice that costs time (1..Constants.MAX_ADVANCE_MONTHS)
 export type DecisionOptionDef = { id: string, label: string, requires: { Condition }?, effects: { Effect }, resultText: string }
 export type DecisionDef = {
 	id: string, title: string, body: string, weight: number, cooldownMonths: number,
