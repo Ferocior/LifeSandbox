@@ -8,10 +8,10 @@ return table.freeze({
 	START_MONEY = 0,
 	STAT_MIN = 0,
 	STAT_MAX = 100,
-	-- Time is manual (D-004): it moves only on the Age Up button or a decision's AdvanceTime effect.
-	ADVANCE_BUTTON_MONTHS = 12, -- months advanced per Age Up press (server-decided; client sends no amount)
+	-- Time is manual (D-004): it moves only on an Age Up press or a decision's AdvanceTime effect.
+	ADVANCE_STEPS = table.freeze({ 1, 12 }), -- Age Up sizes the player may pick, in months: +1 month or +1 year (D-010)
 	MAX_ADVANCE_MONTHS = 24, -- hard cap for any single Advance call (including AdvanceTime effects)
-	MVP_MAX_AGE = 30, -- M1 content ends here; Advance returns END_OF_CONTENT (D-011)
+	MVP_MAX_AGE = 30, -- first-version content ends here; Advance returns END_OF_CONTENT (D-011)
 	WORK_MIN_AGE = 16, -- earliest age any job can require
 	RENT_START_AGE = 18, -- before this, parents cover housing
 	NAME_MIN = 2,

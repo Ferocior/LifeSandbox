@@ -1,6 +1,6 @@
-# API Contracts v0.2 (owner: AI 1)
+# API Contracts v0.2.1 (owner: AI 1)
 
-Status: **DRAFT-APPROVED by AI 1; binding for mocks once Creative Director approves the foundation.** v0.2 = manual time (D-004) and age-1 start (D-003); see changelog at the end. Types: `src/shared/Types.luau`. All service calls are server-side unless stated. `Result<T>` = `{ok=true,value}` | `{ok=false,code,error}`. Error codes UPPER_SNAKE (e.g. `BAD_ARGS, RATE_LIMITED, NOT_ALLOWED, NOT_FOUND, INSUFFICIENT_FUNDS, TOO_FAR, NO_PROFILE, PAUSED, END_OF_CONTENT, SERVER_ERROR`).
+Status: **DRAFT-APPROVED by AI 1; decisions D-001/D-003/D-004/D-006/D-010/D-011 approved by the Creative Director; contracts become binding for mocks at A-002.** See changelog at the end. Types: `src/shared/Types.luau`. All service calls are server-side unless stated. `Result<T>` = `{ok=true,value}` | `{ok=false,code,error}`. Error codes UPPER_SNAKE (e.g. `BAD_ARGS, RATE_LIMITED, NOT_ALLOWED, NOT_FOUND, INSUFFICIENT_FUNDS, TOO_FAR, NO_PROFILE, PAUSED, END_OF_CONTENT, SERVER_ERROR`).
 Signals use `shared/Signal` (`:Connect(fn)`, `:Fire(...)` async, `:FireSync(...)` sync). "Player" = Roblox `Player`.
 
 ## 1. ProfileStore — owner AI3 — consumers: all server services
@@ -13,7 +13,7 @@ Signals use `shared/Signal` (`:Connect(fn)`, `:Fire(...)` async, `:FireSync(...)
 Signals: `Loaded(player)`, `Unloading(player)`, `SectionChanged(player, sectionName)`.
 
 ## 2. Server services
-**TimeService (AI2):** `GetDate(player): GameDate` · `GetAge(player): number` · `Advance(player, months:int 1..MAX_ADVANCE_MONTHS, source:"Button"|"Choice"): Result<AdvanceResult>` · `SetPaused(player, reason:string, paused:boolean)` · `IsPaused(player): boolean`. Time is **manual**: no clock, timer or speed. `Advance` steps one month at a time (see ARCHITECTURE §4): sets `Time.date`, fires `MonthAdvanced(player, date)` with `FireSync`, and `YearAdvanced(player, date)` with `FireSync` when the new month is 1. Stops early when paused (`stoppedBy="Decision"`). Errors: `PAUSED` (a pause reason is active), `END_OF_CONTENT` (age ≥ `MVP_MAX_AGE`), `NO_PROFILE`, `BAD_ARGS`. Handlers of these signals must not yield. Writes `Time` only.
+**TimeService (AI2):** `GetDate(player): GameDate` · `GetAge(player): number` · `Advance(player, months:int 1..MAX_ADVANCE_MONTHS, source:"Button"|"Choice"): Result<AdvanceResult>` · `SetPaused(player, reason:string, paused:boolean)` · `IsPaused(player): boolean`. Time is **manual**: no clock, timer or speed. For `source="Button"`, `months` must be in `Constants.ADVANCE_STEPS` ({1, 12}) else `BAD_ARGS`. `Advance` steps one month at a time (see ARCHITECTURE §4): sets `Time.date`, fires `MonthAdvanced(player, date)` with `FireSync`, and `YearAdvanced(player, date)` with `FireSync` when the new month is 1. Stops early when paused (`stoppedBy="Decision"`). Errors: `PAUSED` (a pause reason is active), `END_OF_CONTENT` (age ≥ `MVP_MAX_AGE`), `NO_PROFILE`, `BAD_ARGS`. Handlers of these signals must not yield. Writes `Time` only.
 
 **CharacterService (AI3):** `Create(player, slotId, options:CharacterOptions): Result<PlayerView>` (validates name length/charset, gender ∈ Constants.GENDERS, portrait range; filters name; rolls stats; builds profile from `ProfileTemplate` (age `START_AGE`=1); seeds NPCs via `NpcService.SeedForNewProfile`; `ProfileStore.Attach`) · `AddStat(player, stat:StatName, amount:number)` (clamps 0..100) · `GetStats(player): Stats`.
 Stat drift on `YearAdvanced` is owned here.
@@ -43,7 +43,7 @@ Default providers — AI2: Building (`Enter`, `Exit`), Npc (`Talk`). AI3 registe
 | `Slots_Load` | `slotId:int 1..3` | `PlayerView` | SaveService |
 | `Slots_Delete` | `slotId:int 1..3` | `true` | SaveService |
 | `Save_Now` | — | `true` | SaveService |
-| `Time_Advance` | — (server decides months = `ADVANCE_BUTTON_MONTHS`) | `AdvanceResult` | TimeService |
+| `Time_Advance` | `months:int 1..12` (guard shape) and handler requires `months ∈ Constants.ADVANCE_STEPS` ({1, 12}) else `BAD_ARGS` | `AdvanceResult` | TimeService |
 | `World_Enter` | `buildingId:string≤32` | `LocationView` | WorldService |
 | `World_Exit` | — | `LocationView` | WorldService |
 | `Interact_GetOptions` | `targetType:string≤16, targetId:string≤32` | `{InteractionOption}` | InteractionService |
@@ -56,10 +56,11 @@ Default providers — AI2: Building (`Enter`, `Exit`), Npc (`Talk`). AI3 registe
 Server→client `RemoteEvent`: `State_Snapshot(PlayerView)` · `State_Delta(StateDelta)` · `Notify(Notification)` · `Decision_Prompt(DecisionPrompt)`. Client treats all as display data only. Name → text for NPCs/players shown to others must be filtered.
 
 ## 4. Client controllers (AI4)
-**StateController:** `GetView(): PlayerView?` · signals `Changed(view, changedKeys)`, `Snapshot(view)`. Subscribes to State events. **ScreenController:** `Show(name, params)`, `Hide(name)`, `IsOpen(name)`. **NotificationController:** `Push(kind, text)`. **CameraController:** `SetMode("TopDown"|"Menu")`. Client calls remotes via `Remotes.Get(name):InvokeServer(...)`, always handling `ok=false` (show `error`). The Age Up button calls `Time_Advance`, is disabled while `PlayerView.paused`, and shows the `AdvanceResult` (e.g. "Interrupted by an event").
+**StateController:** `GetView(): PlayerView?` · signals `Changed(view, changedKeys)`, `Snapshot(view)`. Subscribes to State events. **ScreenController:** `Show(name, params)`, `Hide(name)`, `IsOpen(name)`. **NotificationController:** `Push(kind, text)`. **CameraController:** `SetMode("TopDown"|"Menu")`. Client calls remotes via `Remotes.Get(name):InvokeServer(...)`, always handling `ok=false` (show `error`). The HUD has two Age Up buttons, **+1 Month** (`Time_Advance(1)`) and **+1 Year** (`Time_Advance(12)`); both are disabled while `PlayerView.paused` and show the `AdvanceResult` (e.g. "Interrupted by an event").
 
 ## 5. Change process
 Proposal in `coordination/HANDOFFS.md`: existing → proposed · reason · affected agents · compatibility risk · migration. AI 1 approves/denies; breaking changes bump contract version and `Constants.SCHEMA_VERSION` if saves are affected.
 
 ## 6. Changelog
-**v0.2 (2026-12-20, Creative Director D-003/D-004):** removed `Time_SetSpeed`, `TimeService.SetSpeed`, `Time.speed`, `PlayerView.speed`; added `Time_Advance`, `TimeService.Advance`, `AdvanceResult`, `AdvanceTime` effect, `Signal:FireSync`; start age 1; rent/jobs age-gated. No saves exist yet, so no migration; `SCHEMA_VERSION` stays 1.
+**v0.2.1 (2026-12-20, D-010):** `Time_Advance` takes `months` ∈ `Constants.ADVANCE_STEPS` ({1, 12}); player picks +1 month or +1 year; `ADVANCE_BUTTON_MONTHS` removed.
+**v0.2 (2026-12-20, D-003/D-004):** removed `Time_SetSpeed`, `TimeService.SetSpeed`, `Time.speed`, `PlayerView.speed`; added `Time_Advance`, `TimeService.Advance`, `AdvanceResult`, `AdvanceTime` effect, `Signal:FireSync`; start age 1; rent/jobs age-gated. No saves exist yet, so no migration; `SCHEMA_VERSION` stays 1.
