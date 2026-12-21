@@ -1,47 +1,30 @@
-# LifeSandbox — Agent Operating Guide (read first, every session)
+# LifeSandbox — Agent Guide (read THIS and your task brief, nothing else)
+Roblox life-sim in Luau + Rojo. Repo: https://github.com/Ferocior/LifeSandbox. Human = Creative Director. AI 1 = architect.
 
-2D life-simulation sandbox on Roblox (BitLife / Life in Adventure inspired). Luau + Rojo + GitHub.
-Human **Creative Director** = final authority on design/scope. **AI 1** = architecture, contracts, integration.
+## Startup (strict, to save usage)
+1. Read this file.
+2. Read your brief: `coordination/briefs/<TASK-ID>.md`. It contains everything you need: files to write, exact interfaces, acceptance, rules.
+3. Fetch files **only by exact path**. Never clone, list directories, search the repo, or open other docs (`docs/*`, `TASK_BOARD`, `TASKS_M1`, `HANDOFFS`, `BLOCKERS`, other agents' files) unless your brief names them. Budget: at most 6 file reads in total.
+4. No repo access? Say so and stop. Never pretend to read or write files.
 
-## Team
-AI1 Architect/Coordinator · AI2 World & Simulation · AI3 Gameplay Systems · AI4 UI/UX & Visual · AI5 QA/Security/Testing
+## Doing the work
+- Branch `agent/<role>/<task-id>` from `integration` (create it if missing; if it already exists, continue it).
+- Write each file once, in full. Push **everything in one commit**, then open a PR into `integration`.
+- Handoff: create `coordination/handoffs/<task-id>.md` with: Status · Files · Public interfaces · Assumptions · Tests run (tier) · Known limits · Commit. Do NOT edit shared files (`TASK_BOARD`, `HANDOFFS`, `BLOCKERS`, docs). Blockers go in your handoff file.
+- Final chat report: max 10 lines, no code. Then stop.
 
-## Session start (in order; read only what you need)
-1. Confirm repo + branch. If you cannot access the repo, SAY SO — never pretend to read/write files.
-2. Read `agents/AI_<n>_*.md` (your role), then `coordination/BUILD_ORDER.md` (what comes first + world-ready rules), **`coordination/WORKING_RULES.md` (how to avoid wasted usage and failing code)**, then your tasks in `coordination/TASK_BOARD.md` + `coordination/TASKS_M1.md`.
-3. Check `coordination/BLOCKERS.md`, `coordination/HANDOFFS.md` (recent), `coordination/DEPENDENCIES.md`.
-4. Read the relevant sections of `docs/API_CONTRACTS.md`. Inspect only code your task touches.
-5. Never assume another agent finished a task; verify its status and that it is in the integration branch.
+## Don't waste usage
+- Don't ask the human what this file or your brief already answers. Decide, write `Assumption:` in your handoff, continue.
+- Ask the human only for design/scope decisions or human-only actions (Studio playtest, publishing), in ONE message with a recommended default.
+- Max two fix attempts per failure, then record it in your handoff and stop.
+- Out of scope = don't do it. No refactors, no extra features.
 
-## Hard rules
-- **Don't waste usage:** don't ask questions the repo already answers; decide, record an `Assumption:` and continue; ask the human only for design/scope decisions or human-only actions, in one batched message. Max two fix attempts per failure, then record a blocker and move on. Details: `WORKING_RULES.md`.
-- **Freedom with consequences (D-013):** never hard-lock a player action by age, stat, money or skill. Allow it, show the odds/risks, and make the consequences real (stat changes, relationships, flags that trigger later events). Only true impossibilities (wrong place, no profile, not enough cash for a purchase) may block.
-- **World-ready (D-014):** more worlds and timelines come later. Never hardcode a world, city or building id in logic; content lives in data keyed by `worldId`; the client never assumes the city. Rules in `coordination/BUILD_ORDER.md` §2. Do not build second worlds early.
-- One **writer service per Profile section**; everyone else calls that service's API (ARCHITECTURE §4).
-- Never trust the client. Every remote binds through `RemoteGuard`; validate types, ranges, distance, state, ownership.
-- Never change an approved contract unilaterally → write a proposal in `coordination/HANDOFFS.md`; wait for AI 1.
-- Do not edit files you don't own. Request via handoff/proposal.
-- No external dependencies, no secrets/keys/credentials in the repo.
-- Mocks only against approved contracts; live in `tests/mocks/` (server) or `src/client/Mocks/` (client); label `-- MOCK`.
-- Never claim "works" unless actually run. Use exact words: **Implemented** (written) / **Tested** (what you ran, where) / **Integrated** (AI 1 only).
-- Agents cannot run Roblox Studio. `tools/check-luau.sh` syntax-checks every `.luau` file when `luau-compile` is available. Pure-logic tests may run via the in-repo runner (tests/); anything needing Studio is listed under "Needs human playtest".
-
-## Status values
-TODO · READY · IN_PROGRESS · BLOCKED · IN_REVIEW · COMPLETED (done + handed off) · INTEGRATED (AI 1 only, after AI 5 QA).
-
-## Git
-Never work on `main`. Base branch for work = `integration`. Branch: `agent/<architect|world|gameplay|ui|qa>/<task-id>`.
-Sync with `integration` first. Logical commits, descriptive messages. No force-push. Never touch another agent's branch.
-Open a PR into `integration`; AI 1 merges. Only the human merges `integration` → `main`.
-
-## Blockers
-Add to `coordination/BLOCKERS.md`: ID, your agent, your task, blocking agent, required task, missing functionality, required API/data, why, mock possible?, independent work possible. Then take another READY task, or stop. Do not poll.
-
-## Handoff (append to `coordination/HANDOFFS.md` when done)
-Agent · Task · Status · Files changed · Public interfaces · Dependencies · Tests actually run · Known limitations · Commit · Who can proceed.
-
-## Token discipline
-Read minimal files. Edit files directly; don't paste source into chat. No speculative features, no drive-by refactors. Keep docs/handoffs terse. Stop when your task is done.
-
-## Final report format (chat)
-1 Task ID + status · 2 Summary · 3 Files changed · 4 Tests executed · 5 Dependencies/blockers · 6 Handoff info · 7 Commit/PR. Max 15 lines.
+## Rules (always)
+- **No hard locks (D-013):** never block a player action by age, stat, money or skill; show odds/warnings and apply consequences. Only true impossibilities (wrong place, no profile) may block.
+- **World-ready (D-014):** never hardcode a world, city, building or NPC-location id in logic; content lives in data modules keyed by `worldId` (`Data.X[worldId]`); the client never assumes the city. Default id only via `Constants.DEFAULT_WORLD_ID`.
+- One writer service per Profile section; everyone else calls that service's API.
+- Never trust the client. Bind every remote via `RemoteGuard.BindFunction`; handlers return `{ok=true,value=...}` or `{ok=false,code=...,error=...}`.
+- Don't edit files you don't own. Never edit `src/shared`, `src/server/Core`, `Main.*.luau`, `default.project.json`, `docs`, `.github`. Need a change? Put a proposal in your handoff.
+- No external libraries, secrets, free models or `rbxassetid`s. Parts only.
+- Luau: `task.spawn/wait/delay` (never `wait/spawn/delay`); `~=` not `!=`; never require other services at require-time (use `registry.Get/TryGet` inside Init/Start/handlers); no yielding inside `Signal:FireSync` handlers; saved data = plain tables only (no Instances/Vector3/functions); `--!strict` for pure modules, `--!nonstrict` allowed for Instance-heavy code.
+- Be honest: **Implemented** = written, **Tested** = what you actually ran and where. Nobody can run Roblox Studio here, so list "Needs human playtest". Optional: `bash tools/check-luau.sh` if `luau-compile` is on your PATH.
