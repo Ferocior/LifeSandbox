@@ -8,7 +8,7 @@ local Remotes = {}
 -- Client -> Server (RemoteFunction, every one returns Result<T>)
 Remotes.Functions = table.freeze({
 	"Slots_List", "Slots_Create", "Slots_Load", "Slots_Delete", "Save_Now",
-	"Time_SetSpeed", "World_Enter", "World_Exit",
+	"Time_Advance", "World_Enter", "World_Exit",
 	"Interact_GetOptions", "Interact_Execute",
 	"Jobs_GetListings", "Jobs_Apply", "Jobs_Quit",
 	"Decision_Choose",
