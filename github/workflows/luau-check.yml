@@ -1,0 +1,16 @@
+name: Luau syntax check
+on:
+  push:
+  pull_request:
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Luau tools
+        run: |
+          curl -sL -o /tmp/luau.zip https://github.com/luau-lang/luau/releases/latest/download/luau-ubuntu.zip
+          mkdir -p /tmp/luau && unzip -q /tmp/luau.zip -d /tmp/luau
+          echo "/tmp/luau" >> "$GITHUB_PATH"
+      - name: Check syntax of src/ and tests/
+        run: bash tools/check-luau.sh
