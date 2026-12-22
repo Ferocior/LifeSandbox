@@ -27,6 +27,19 @@ return function(T)
 			expect(log):toEqual({ "b" })
 		end)
 
+		T.knownBug("Q001-B1", "repeat Disconnect keeps a duplicate connection", "expected 1, got 0", function()
+			local s, calls = Signal.new(), 0
+			local function handler()
+				calls += 1
+			end
+			local first = s:Connect(handler)
+			s:Connect(handler)
+			first:Disconnect()
+			first:Disconnect()
+			s:FireSync()
+			expect(calls):toBe(1)
+		end)
+
 		it("Fire does not wait for a yielding handler", function()
 			local s, log = Signal.new(), {}
 			s:Connect(function()

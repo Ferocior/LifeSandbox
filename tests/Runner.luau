@@ -4,8 +4,14 @@
 -- A spec is a ModuleScript under `specs` returning function(T), where T is this module.
 local Runner = {}
 
-local results = { passed = 0, failed = 0 }
+local results
 local suite = ""
+
+local function reset()
+	results = { passed = 0, failed = 0, expectedFailed = 0, unexpectedPassed = 0 }
+	suite = ""
+end
+reset()
 
 local function recordFailure(name, message)
 	results.failed += 1
@@ -51,6 +57,22 @@ function Runner.it(name, fn)
 	end
 end
 
+-- Regression test for an open bug. `signature` is the plain-text assertion message the bug
+-- produces, so any other error still counts as a real failure.
+function Runner.knownBug(bugId, name, signature, fn)
+	local label = ("%s %s%s"):format(bugId, suite, name)
+	local ok, err = pcall(fn)
+	if ok then
+		results.unexpectedPassed += 1
+		warn("[UNEXPECTED PASS] " .. label .. " (bug looks fixed: change knownBug to it)")
+	elseif string.find(tostring(err), signature, 1, true) then
+		results.expectedFailed += 1
+		print("[EXPECTED FAIL] " .. label)
+	else
+		recordFailure(label, err)
+	end
+end
+
 function Runner.expect(value)
 	local e = {}
 	function e:toBe(expected)
@@ -80,8 +102,7 @@ function Runner.expect(value)
 end
 
 function Runner.RunAll()
-	results = { passed = 0, failed = 0 }
-	suite = ""
+	reset()
 
 	local specs = {}
 	local folder = script.Parent:FindFirstChild("specs")
@@ -109,8 +130,9 @@ function Runner.RunAll()
 		suite = ""
 	end
 
-	print(("[Tests] passed: %d, failed: %d"):format(results.passed, results.failed))
-	return { passed = results.passed, failed = results.failed }
+	print(("[Tests] passed: %d, failed: %d, expected failures: %d, unexpected passes: %d"):format(
+		results.passed, results.failed, results.expectedFailed, results.unexpectedPassed))
+	return table.clone(results)
 end
 
 return Runner

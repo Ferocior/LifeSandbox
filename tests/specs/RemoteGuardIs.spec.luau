@@ -28,9 +28,17 @@ return function(T)
 			check(Is.String(5), true, "a", "abcde", " ")
 		end)
 
+		it("String accepts valid multibyte UTF-8", function()
+			check(Is.String(5), true, "é")
+		end)
+
 		it("String rejects empty, too long and non-strings", function()
 			check(Is.String(5), false, nil, "", "abcdef", 5, true, {})
 			check(Is.String(1), false, "é") -- length is bytes, not characters
+		end)
+
+		T.knownBug("Q001-B2", "String rejects invalid UTF-8", "expected false, got true", function()
+			expect(Is.String(5)("\255")):toBe(false)
 		end)
 
 		it("Table accepts tables only", function()
