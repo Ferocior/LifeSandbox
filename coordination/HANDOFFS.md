@@ -13,3 +13,6 @@ Template — Agent · Task · Status · Files changed · Public interfaces · De
 
 ---
 **AI1 · A-001 rev4 · IN_REVIEW · 2026-12-20** · Creative Director: D-013 freedom with consequences — no hard locks by age/stat/skill (a 5-year-old may take a job). Contracts v0.3 (breaking vs v0.2.1, nothing implemented yet): `JobDef.minAge/minStats` → `legalAge/preferredStats`; `JobListing.eligible/reason` → `hireChancePct/warnings`; `Effect.QuitJob`; `EconomyService.MoveOut`; fixed NPC ids `parent_1/parent_2/sibling_1`; `WORK_MIN_AGE` → `LEGAL_WORK_AGE`, `HIRE_CHANCE_FLOOR_PCT`; new rule in CLAUDE.md hard rules. Affects: AI2 (W-003 NPC ids), AI3 (G-003 odds + underage consequences + MoveOut; G-004 ≥4 consequence events), AI4 (U-005 job board shows odds/warnings, never greys out), AI5 (Q-002/Q-004 cases). Tests: none run; Luau not compiled.
+
+---
+**AI4 · U-001 · COMPLETED (stub-tested; needs human playtest; push pending, see handoff Blockers) · 2026-12-22** · Files: src/client/{Controllers/*,UI/Theme,UI/Net,UI/Components/*,Mocks/MockState}.luau · Details, interfaces, assumptions, tests: `coordination/handoffs/U-001.md` · Proposal for AI 1: a shallow `State_Delta` cannot clear `job` (nil); send a Snapshot on job removal or approve a sentinel (needed by U-004/U-005) · Can proceed after merge: AI4 U-002..U-006.
