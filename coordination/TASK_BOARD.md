@@ -5,7 +5,7 @@ Full specs: `coordination/TASKS_M1.md`. **Build order and world-ready rules: `co
 |---|---|---|---|---|---|---|
 | 0 | A-001 | Repository foundation | AI1 | P0 | IN_REVIEW (Creative Director) | — |
 | 0 | A-002 | Freeze M1 contracts after review | AI1 | P0 | TODO | A-001 approved |
-| 1 | G-001 | ProfileStore + CharacterService + StateSync | AI3 | P0 | READY | A-002 (may start on draft) |
+| 1 | G-001 | ProfileStore + CharacterService + StateSync | AI3 | P0 | COMPLETED | A-002 (may start on draft) |
 | 1 | W-001 | TimeService | AI2 | P0 | READY (mock ProfileStore) | — |
 | 1 | U-001 | UI foundation (Theme, Screen/State/Notification/Camera controllers, mocks) | AI4 | P0 | READY | — |
 | 1 | Q-001 | Test runner + QA plan + shared-module tests | AI5 | P0 | READY | — |
