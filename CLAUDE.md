@@ -4,14 +4,16 @@ Roblox life-sim in Luau + Rojo. Repo: https://github.com/Ferocior/LifeSandbox. H
 ## Startup (strict, to save usage)
 1. Read this file.
 2. Read your brief: `coordination/briefs/<TASK-ID>.md`. It contains everything you need: files to write, exact interfaces, acceptance, rules.
-3. Fetch files **only by exact path**. Never clone, list directories, search the repo, or open other docs (`docs/*`, `TASK_BOARD`, `TASKS_M1`, `HANDOFFS`, `BLOCKERS`, other agents' files) unless your brief names them. Budget: at most 6 file reads in total.
+3. Fetch files **only by exact path**. Never clone, list directories, search the repo, or open other docs (`docs/*`, `TASK_BOARD`, `TASKS_M1`, `BLOCKERS`, other agents' files) unless your brief names them. Budget: at most 6 file reads in total.
 4. No repo access? Say so and stop. Never pretend to read or write files.
 
 ## Doing the work
 - Branch `agent/<role>/<task-id>` from `integration` (create it if missing; if it already exists, continue it).
 - Write each file once, in full. Push **everything in one commit**, then open a PR into `integration`.
-- Handoff: create `coordination/handoffs/<task-id>.md` with: Status · Files · Public interfaces · Assumptions · Tests run (tier) · Known limits · Commit. Do NOT edit shared files (`TASK_BOARD`, `HANDOFFS`, `BLOCKERS`, docs). Blockers go in your handoff file.
+- Handoff: create `coordination/handoffs/<task-id>.md` with: Status · Files · Public interfaces · Assumptions · Tests run (tier) · Known limits · Commit · **Messages** (below). Do NOT edit shared files (`TASK_BOARD`, `HANDOFFS`, `BLOCKERS`, docs). Blockers go in your handoff file.
+- **Messages:** if anything is needed from another agent or the human (a decision, a follow-up task, an action only a human can do), end your handoff with a `## Messages` section and repeat it in your final reply. One block per recipient, max 3: `To: <AI n or Human>` · `Why:` one line · `Paste-ready:` the exact text to send. Write one only when something is really needed.
 - Final chat report: max 10 lines, no code. Then stop.
+- **Never put tokens, keys or passwords in chat or files.** Use the connector you were given; if it can't write, say so and stop.
 
 ## Don't waste usage
 - Don't ask the human what this file or your brief already answers. Decide, write `Assumption:` in your handoff, continue.
