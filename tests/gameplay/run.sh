@@ -9,5 +9,7 @@ echo "SOURCES = {}" > "$out"
 while IFS= read -r f; do
   { echo "SOURCES['$f'] = [=====["; cat "$f"; echo "]=====]"; } >> "$out"
 done < <(find src/shared src/server -name '*.luau' ! -name '*.server.luau' ! -name '*.client.luau' | sort)
-cat tests/gameplay/harness.luau tests/gameplay/G001.spec.luau >> "$out"
+cat tests/gameplay/harness.luau >> "$out"
+for spec in G001 G002; do { echo "do"; cat "tests/gameplay/$spec.spec.luau"; echo; echo "end"; } >> "$out"; done
+echo "finish()" >> "$out"
 "${LUAU:-luau}" "$out"

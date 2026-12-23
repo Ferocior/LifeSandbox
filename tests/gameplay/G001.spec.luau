@@ -403,5 +403,3 @@ test("View does not alias profile tables", function()
 	truthy(prof.Character.stats.health >= 0)
 	truthy(prof.Time.date.year > 0)
 end)
-
-finish()
