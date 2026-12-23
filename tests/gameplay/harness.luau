@@ -67,7 +67,7 @@ function newWorld()
 		end
 		return r
 	end
-	for _, n in { "Slots_Create", "Slots_List", "Slots_Load", "Slots_Delete", "Save_Now" } do remote(n, false) end
+	for _, n in { "Slots_Create", "Time_Advance", "Slots_List", "Slots_Load", "Slots_Delete", "Save_Now" } do remote(n, false) end
 	for _, n in { "State_Snapshot", "State_Delta", "Notify", "Decision_Prompt" } do remote(n, true) end
 	W.folder = folder
 
@@ -78,7 +78,7 @@ function newWorld()
 		TextService = {},
 		RunService = { IsServer = function() return true end, IsStudio = function() return W.isStudio end },
 		-- encoder stand-in: only the length matters for the size check
-		HttpService = { JSONEncode = function(_, v) return W.encode(v) end },
+		HttpService = { JSONEncode = function(_, v) return W.encode(v) end, GenerateGUID = function() W.guidN = (W.guidN or 0) + 1 return "guid-" .. W.guidN .. "-" .. tostring(W) end },
 	}
 	W.isStudio = true
 	W.now = 1000

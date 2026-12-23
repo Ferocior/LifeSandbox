@@ -2,6 +2,7 @@
 -- Owner: AI 3 (G-001). Character creation, stats, yearly stat drift. Sole writer of Profile.Character.
 local Players = game:GetService("Players")
 local TextService = game:GetService("TextService")
+local HttpService = game:GetService("HttpService")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Constants = require(Shared.Constants)
 local ProfileTemplate = require(Shared.ProfileTemplate)
@@ -103,6 +104,17 @@ function CharacterService.RollStats(worldId, rngOverride)
 	return { ok = true, value = stats }
 end
 
+-- Unique id for one character. SaveService uses it to know a stored record is "the same character" (never overwrite another).
+local function newCharacterId()
+	local ok, id = pcall(function()
+		return HttpService:GenerateGUID(false)
+	end)
+	if ok and type(id) == "string" and id ~= "" then
+		return id
+	end
+	return ("%d-%d-%d"):format(os.time(), rng:NextInteger(1, 2000000000), rng:NextInteger(1, 2000000000))
+end
+
 -- ===== creation =====
 local function createInner(player, slotId, options)
 	if type(slotId) ~= "number" or slotId ~= math.floor(slotId) or slotId < 1 or slotId > Constants.SLOT_COUNT then
@@ -147,6 +159,7 @@ local function createInner(player, slotId, options)
 	if not rolled.ok then
 		return rolled
 	end
+	profile.Meta.characterId = newCharacterId() -- extra plain Meta field; Types proposal sent to AI 1 in the G-002 handoff
 	local c = profile.Character
 	c.firstName, c.lastName, c.gender, c.portraitId = clean.firstName, clean.lastName, clean.gender, clean.portraitId
 	c.stats = rolled.value

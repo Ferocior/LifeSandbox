@@ -21,7 +21,7 @@ local function deepEq(a, b, skip, path)
 end
 local SKIP_LASTSAVED = { [".Meta.lastSaved"] = true }
 
--- server = a booted world. opts: store, jobId, now, extra services, isStudio
+-- server = a booted world. opts: store, jobId, now, extra services, isStudio, withTime (real TimeService)
 local function server(o)
 	o = o or {}
 	local W = newWorld()
@@ -29,7 +29,9 @@ local function server(o)
 	W.isStudio = o.isStudio ~= false
 	W.game.JobId = o.jobId or "job-A"
 	if o.extra then for n, svc in o.extra do W.registry.Register(n, svc) end end
-	W.boot(NAMES)
+	local names = table.clone(NAMES)
+	if o.withTime then table.insert(names, 2, "TimeService") end
+	W.boot(names)
 	W.store = W.registry.Get("ProfileStore")
 	W.char = W.registry.Get("CharacterService")
 	W.save = W.registry.Get("SaveService")
@@ -420,4 +422,61 @@ test("G2: no world or building ids are hardcoded in SaveService", function()
 	local src = SOURCES["src/server/Services/SaveService.luau"]
 	eq(src:find("Hometown", 1, true), nil)
 	eq(src:find("SetAsync", 1, true), nil, "UpdateAsync only")
+end)
+
+test("G2: characters created in the same second have different ids and never overwrite each other", function()
+	local mem = server().save._NewMemoryStore()
+	local A = server({ store = mem, now = 1000 })
+	local pa = create(A)
+	local ida = A.store.Get(pa).Meta.characterId
+	A.store.Detach(pa) -- releases A's lock, so only character identity (not the lock) can protect the record
+	A.flush()
+	eq(envelope(A, mem, pa).lock, nil)
+	local B = server({ store = mem, jobId = "job-B", now = 1000 }) -- same os.time => same Meta.createdAt
+	B.save.NewSlotAvailable = function() return true end -- MOCK: both servers passed the availability check
+	local pb = B.player(1)
+	eq(B.char.Create(pb, 1, GOODOPTS).ok, true)
+	local idb = B.store.Get(pb).Meta.characterId
+	eq(type(ida), "string")
+	truthy(ida ~= idb, "unique ids")
+	eq(envelope(A, mem, pa).data.Meta.createdAt, B.store.Get(pb).Meta.createdAt, "createdAt collides, as intended")
+	local before = envelope(A, mem, pa)
+	B.flush()
+	truthy(deepEq(before, envelope(A, mem, pa)), "A's character not overwritten")
+	eq(envelope(A, mem, pa).data.Meta.characterId, ida)
+	truthy(#B.sentTo("Notify") >= 1, "B's player told")
+end)
+
+test("G2: legacy records without characterId load, get an id, and keep working", function()
+	local mem = server().save._NewMemoryStore()
+	local A = server({ store = mem })
+	local p = create(A)
+	A.store.Detach(p)
+	A.flush()
+	mem.UpdateAsync(key(p, 1), function(old) old.data.Meta.characterId = nil return old end)
+	local B = server({ store = mem, jobId = "job-B" })
+	local pb = B.player(1)
+	eq(B.save.LoadSlot(pb, 1).ok, true)
+	local id = B.store.Get(pb).Meta.characterId
+	eq(type(id), "string", "id assigned on load")
+	B.now += 100
+	B.store.Detach(pb)
+	B.flush()
+	eq(envelope(B, mem, pb).data.Meta.characterId, id, "persisted")
+	eq(envelope(B, mem, pb).lock, nil)
+end)
+
+test("G2: real TimeService year advance triggers the autosave", function()
+	local mem = server().save._NewMemoryStore()
+	local f = flaky(mem)
+	local A = server({ store = f, withTime = true })
+	local p = create(A)
+	local startYear = envelope(A, mem, p).data.Time.date.year
+	local writes = f.writes
+	A.now += 61
+	local r = A.registry.Get("TimeService").Advance(p, 12, "Button")
+	eq(r.ok, true, r.error)
+	A.flush()
+	eq(f.writes, writes + 1)
+	eq(envelope(A, mem, p).data.Time.date.year, startYear + 1)
 end)

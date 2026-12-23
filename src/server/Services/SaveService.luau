@@ -1,6 +1,6 @@
 --!nonstrict
 -- Owner: AI 3 (G-002). Persistence of Profile to DataStore. Contract: docs/API_CONTRACTS.md section 2 (SaveService).
--- Safety rules: UpdateAsync only; a session may overwrite only a record of the SAME character (Meta.createdAt) that is not
+-- Safety rules: UpdateAsync only; a session may overwrite only a record of the SAME character (Meta.characterId; Meta.createdAt only for legacy records without one) that is not
 -- locked by another live server; a failed save never replaces stored data and never drops the in-memory profile;
 -- unknown/newer/damaged records are never modified by a load.
 local DataStoreService = game:GetService("DataStoreService")
@@ -173,6 +173,28 @@ local function classify(env)
 	return "ok"
 end
 
+-- Identity of a character in a stored record. characterId wins when both sides have one; records without one
+-- (made before ids existed) fall back to the creation time.
+local function sameCharacter(meta, who)
+	if type(meta) ~= "table" then
+		return false
+	end
+	if type(who.characterId) == "string" and type(meta.characterId) == "string" then
+		return who.characterId == meta.characterId
+	end
+	return meta.createdAt == who.createdAt
+end
+
+local function newCharacterId()
+	local ok, id = pcall(function()
+		return HttpService:GenerateGUID(false)
+	end)
+	if ok and type(id) == "string" and id ~= "" then
+		return id
+	end
+	return ("%d-%d"):format(clock(), math.random(1, 2000000000))
+end
+
 local function liveForeignLock(env, now)
 	local lock = env and env.lock
 	return type(lock) == "table" and lock.jobId ~= jobId() and type(lock.expires) == "number" and lock.expires > now
@@ -228,10 +250,10 @@ local function summaryFor(slotId, env)
 end
 
 -- ===== sessions =====
-local function newSession(player, slotId, fromStore, createdAt)
+local function newSession(player, slotId, fromStore, meta)
 	local t = clock()
 	local s = {
-		player = player, slotId = slotId, key = keyFor(player, slotId), fromStore = fromStore, createdAt = createdAt,
+		player = player, slotId = slotId, key = keyFor(player, slotId), fromStore = fromStore, createdAt = meta.createdAt, characterId = meta.characterId,
 		saving = false, again = false, dirty = false, gen = 0, queued = false,
 		closing = false, profile = nil, lockLost = false, failNotified = false,
 		lastSave = fromStore and t or 0, lastWrite = t, lastAttempt = 0, finalTicks = 0,
@@ -285,8 +307,7 @@ local function doSave(s)
 			return nil
 		end
 		if kind == "ok" then
-			local meta = old.data.Meta
-			if type(meta) ~= "table" or meta.createdAt ~= s.createdAt then
+			if not sameCharacter(old.data.Meta, s) then
 				refused = "other" -- a different character lives in this slot: never overwrite it
 				return nil
 			end
@@ -374,7 +395,7 @@ local function refreshLock(s)
 		if classify(old) ~= "ok" then
 			return nil -- nothing stored yet (first save pending) or unreadable: never write from here
 		end
-		if old.data.Meta.createdAt ~= s.createdAt then
+		if not sameCharacter(old.data.Meta, s) then
 			refused = "other"
 			return nil
 		end
@@ -445,7 +466,7 @@ local function onLoaded(player)
 	if not profile then
 		return
 	end
-	local s = newSession(player, profile.Meta.slotId, false, profile.Meta.createdAt)
+	local s = newSession(player, profile.Meta.slotId, false, profile.Meta)
 	if storeIsFallback then
 		notify(player, "Bad", "Studio test mode: your progress is NOT being saved.")
 	end
@@ -505,9 +526,9 @@ function SaveService.NewSlotAvailable(player, slotId)
 	return ok and classify(env) == "empty"
 end
 
-local function releaseLock(st, key, createdAt)
+local function releaseLock(st, key, who)
 	pcall(st.UpdateAsync, key, function(old)
-		if classify(old) == "ok" and old.lock and old.lock.jobId == jobId() and old.data.Meta and old.data.Meta.createdAt == createdAt then
+		if classify(old) == "ok" and old.lock and old.lock.jobId == jobId() and sameCharacter(old.data.Meta, who) then
 			return { v = old.v, savedAt = old.savedAt, data = old.data }
 		end
 		return nil
@@ -572,9 +593,12 @@ function SaveService.LoadSlot(player, slotId)
 		end
 
 		-- Lock is ours now: every failure below must release it. Stored data is never modified by a failed load.
-		local createdAt = type(loaded.Meta) == "table" and loaded.Meta.createdAt
+		local who = {
+			createdAt = type(loaded.Meta) == "table" and loaded.Meta.createdAt or nil,
+			characterId = type(loaded.Meta) == "table" and loaded.Meta.characterId or nil,
+		}
 		local function abort(res)
-			releaseLock(st, key, createdAt)
+			releaseLock(st, key, who)
 			return res
 		end
 		local fromVersion = loaded.schemaVersion
@@ -591,15 +615,19 @@ function SaveService.LoadSlot(player, slotId)
 		if player.Parent == nil then
 			return abort(fail("NO_PROFILE", "Player left"))
 		end
-		local s = newSession(player, slotId, true, loaded.Meta.createdAt)
+		local legacy = type(loaded.Meta.characterId) ~= "string"
+		if legacy then
+			loaded.Meta.characterId = newCharacterId() -- upgrade old records; identity falls back to createdAt until saved
+		end
+		local s = newSession(player, slotId, true, loaded.Meta)
 		local okAttach, err = pcall(profileStore.Attach, player, loaded)
 		if not okAttach then
 			sessions[player] = nil
 			warn("[SaveService] attach failed: " .. tostring(err))
 			return abort(fail("SERVER_ERROR", "Could not load the character"))
 		end
-		if loaded.schemaVersion ~= fromVersion then
-			s.dirty = true -- upgraded in memory: persist the new version at the next autosave
+		if loaded.schemaVersion ~= fromVersion or legacy then
+			s.dirty = true -- upgraded in memory: persist at the next autosave
 		end
 		if storeIsFallback then
 			notify(player, "Bad", "Studio test mode: your progress is NOT being saved.")
