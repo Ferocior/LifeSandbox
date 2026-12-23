@@ -20,7 +20,7 @@ export type PendingDecision = { decisionId: string, issuedAt: number }
 
 export type Profile = {
 	schemaVersion: number,
-	Meta: { slotId: number, createdAt: number, lastSaved: number },
+	Meta: { slotId: number, createdAt: number, lastSaved: number, characterId: string? }, -- characterId: unique per character (CharacterService.Create); nil only on legacy saves, SaveService assigns one on load
 	Time: { date: GameDate },                                                 -- writer: TimeService (manual time, no speed)
 	Character: { firstName: string, lastName: string, gender: string, portraitId: number, birth: GameDate, stats: Stats }, -- CharacterService
 	Finance: { money: number, ledger: { LedgerEntry } },                      -- EconomyService (ledger capped at 50)
