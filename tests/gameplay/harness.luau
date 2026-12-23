@@ -67,7 +67,7 @@ function newWorld()
 		end
 		return r
 	end
-	for _, n in { "Slots_Create" } do remote(n, false) end
+	for _, n in { "Slots_Create", "Slots_List", "Slots_Load", "Slots_Delete", "Save_Now" } do remote(n, false) end
 	for _, n in { "State_Snapshot", "State_Delta", "Notify", "Decision_Prompt" } do remote(n, true) end
 	W.folder = folder
 
@@ -76,8 +76,21 @@ function newWorld()
 		ReplicatedStorage = rs,
 		Players = { PlayerRemoving = W.PlayerRemoving },
 		TextService = {},
-		RunService = { IsServer = function() return true end },
+		RunService = { IsServer = function() return true end, IsStudio = function() return W.isStudio end },
+		-- encoder stand-in: only the length matters for the size check
+		HttpService = { JSONEncode = function(_, v) return W.encode(v) end },
 	}
+	W.isStudio = true
+	W.now = 1000
+	W.game = game_
+	function W.encode(v)
+		if type(v) ~= "table" then return tostring(v) end
+		local parts = {}
+		for k, x in v do table.insert(parts, tostring(k) .. ":" .. W.encode(x)) end
+		return "{" .. table.concat(parts, ",") .. "}"
+	end
+	game_.JobId = "job-A"
+	function game_.BindToClose(_, fn) W.closeHandler = fn end
 	game_.GetService = function(_, name)
 		return services[name]
 	end
@@ -96,12 +109,14 @@ function newWorld()
 	end
 	env = setmetatable({
 		game = game_,
+		os = setmetatable({ time = function() return W.now end }, { __index = os }),
 		require = req,
 		warn = function(...)
 			table.insert(W.warnings, table.concat({ ... }, " "))
 		end,
 		task = {
-			spawn = function(fn, ...) local ok, e = pcall(fn, ...) if not ok then table.insert(W.warnings, tostring(e)) end end,
+			spawn = function(fn, ...) local ok, e = pcall(fn, ...) if not ok and not tostring(e):find("__HALT__") then table.insert(W.warnings, tostring(e)) end end,
+			wait = function() error("__HALT__") end, -- background loops stop here in pure tests; tests call _Tick directly
 			defer = function(fn, ...) table.insert(W.deferred, { fn, ... }) end,
 		},
 		Random = { new = function() return { NextInteger = function(_, a, b) return math.random(a, b) end } end },
@@ -165,7 +180,7 @@ function truthy(v, msg)
 	if not v then error((msg or "expected truthy"), 2) end
 end
 function finish()
-	print(("G-001 pure tests: %d passed, %d failed"):format(passed, #failed))
+	print(("Pure-logic tests: %d passed, %d failed"):format(passed, #failed))
 	for _, f in failed do print("  FAIL " .. f) end
 	if #failed > 0 then error("tests failed") end
 end
